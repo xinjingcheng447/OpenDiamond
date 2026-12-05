@@ -1,0 +1,25 @@
+name: Build OpenDiamond Official
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Docker Image
+        run: docker build -t opendiamond-build .
+
+      - name: Build OpenDiamond
+        run: docker run --rm -v "${{ github.workspace }}:/project" -w /project opendiamond-build make
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-wups
+          path: out/release-wups.wps
