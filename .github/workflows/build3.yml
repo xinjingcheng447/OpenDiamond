@@ -1,0 +1,29 @@
+name: Build OpenDiamond v3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: wiiuenv/devkitppc:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install WUPS
+        run: |
+          git clone --recursive https://github.com /tmp/wups
+          make -C /tmp/wups install
+
+      - name: Build Plugin
+        run: make -C wups
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenDiamond-wps
+          path: "**/*.wps"
