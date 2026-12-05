@@ -1,0 +1,35 @@
+name: Build OpenDiamond v7
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: wiiuenv/devkitppc:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install WUPS
+        uses: actions/checkout@v4
+        with:
+          repository: wiiu-env/WiiUPluginSystem
+          path: wups_src
+
+      - name: Build WUPS
+        run: make -C wups_src install
+
+      - name: Build Plugin
+        env:
+          CPATH: ${{ github.workspace }}/src
+        run: make -C wups
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenDiamond-wps
+          path: "**/*.wps"
